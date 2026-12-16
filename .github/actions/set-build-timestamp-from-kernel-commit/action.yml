@@ -24,7 +24,15 @@ runs:
         else
           OS_PATCH_LEVEL_YM="$OS_PATCH_LEVEL_INPUT"
         fi
-        FIXED_BUILD_DATE="${OS_PATCH_LEVEL_YM}-05 04:20:00 UTC"
+        if [[ ! "$OS_PATCH_LEVEL_YM" =~ ^[0-9]{4}-[0-9]{2}$ ]]; then
+          OS_PATCH_LEVEL_YM="$(date -u +%Y-%m)"
+        fi
+        # Keep 2026-03 GKI builds aligned with modern Android 16 ROM security patch window (2026-08).
+        BUILD_DATE_YM="$OS_PATCH_LEVEL_YM"
+        if [ "$OS_PATCH_LEVEL_YM" = "2026-03" ]; then
+          BUILD_DATE_YM="2026-08"
+        fi
+        FIXED_BUILD_DATE="${BUILD_DATE_YM}-05 04:20:00 UTC"
         SOURCE_DATE_EPOCH=$(date -u -d "$FIXED_BUILD_DATE" +%s)
         echo "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH" >> $GITHUB_ENV
         KBUILD_TS=$(date -u -d @${SOURCE_DATE_EPOCH} '+%a %b %d %H:%M:%S UTC %Y')
