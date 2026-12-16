@@ -33,9 +33,14 @@ runs:
           BUILD_DATE_YM="2026-08"
         fi
         FIXED_BUILD_DATE="${BUILD_DATE_YM}-05 04:20:00 UTC"
+        DAY_FORMAT=%d
+        if [[ -n "${STOCK_BOOT_DATE:-}" ]]; then
+          DAY_FORMAT=%e
+          FIXED_BUILD_DATE="$STOCK_BOOT_DATE"
+        fi
         SOURCE_DATE_EPOCH=$(date -u -d "$FIXED_BUILD_DATE" +%s)
         echo "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH" >> $GITHUB_ENV
-        KBUILD_TS=$(date -u -d @${SOURCE_DATE_EPOCH} '+%a %b %d %H:%M:%S UTC %Y')
+        KBUILD_TS=$(LC_ALL=C date -u -d @${SOURCE_DATE_EPOCH} "+%a %b ${DAY_FORMAT} %H:%M:%S UTC %Y")
         echo "KBUILD_BUILD_TIMESTAMP=${KBUILD_TS}" >> $GITHUB_ENV
         # Keep git metadata aligned with the same fixed timestamp.
         GIT_DATE=$(date -u -d @${SOURCE_DATE_EPOCH} '+%Y-%m-%dT%H:%M:%SZ')

@@ -82,11 +82,15 @@ runs:
         if [[ "${{ inputs.version }}" == android16-6.12* ]]; then
           # Kleaf defaults to epoch zero. Keep the existing KMI suffix without
           # appending a local Git revision from the patched checkout.
-          epoch=$(git -C common show -s --format=%ct "${KERNEL_SOURCE_COMMIT:?}")
+          if [[ -n "${STOCK_BOOT_DATE:-}" ]]; then
+            epoch=${SOURCE_DATE_EPOCH:?}
+          else
+            epoch=$(git -C common show -s --format=%ct "${KERNEL_SOURCE_COMMIT:?}")
+          fi
           [[ "$epoch" =~ ^[1-9][0-9]{9}$ ]]
           jq -n --argjson epoch "$epoch" '{SOURCE_DATE_EPOCH: $epoch, SCMVERSION: ""}' > common/workspace_status.json
           STAMP_FLAGS=(--config=stamp)
-          echo "Kernel source date: $(date -u -d "@$epoch")"
+          echo "Kleaf timestamp: $(date -u -d "@$epoch")"
         else
           # Kleaf evaluates build.config.gki.aarch64 in its own environment, so the
           # SOURCE_DATE_EPOCH / KBUILD_BUILD_TIMESTAMP we export job-wide do not
@@ -217,13 +221,16 @@ runs:
       run: |
         set -euo pipefail
         python3 - <<'PYTHON'
-        import pathlib, re
+        import os, pathlib, re
+        expected = os.environ["KBUILD_BUILD_TIMESTAMP"].encode() if os.getenv("STOCK_BOOT_DATE") else None
         image = pathlib.Path("AnyKernel3/Image").read_bytes()
         banners = set(re.findall(rb"Linux version [^\0\n]{1,1024}", image))
         if not banners:
             raise SystemExit("Linux version banner missing")
         for banner in sorted(banners):
             print(banner.decode(errors="replace"))
+            if expected and not banner.endswith(expected):
+                raise SystemExit(f"Expected stock boot date {expected!r}")
             if not re.search(rb"UTC 20[0-9]{2}$", banner):
                 raise SystemExit("Missing or unexpected kernel build date")
         if b"UTC 1970" in image:

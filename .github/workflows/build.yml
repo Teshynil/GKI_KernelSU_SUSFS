@@ -87,6 +87,12 @@ jobs:
     name: "${{ inputs.kernel_version }}.${{ inputs.sublevel }}-${{ inputs.android_version }}-${{ inputs.os_patch_level }} (${{ inputs.variant }})"
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      # EliteRom v1.8 songyuan boot_ab.img Linux banner (UTC), independent of SPL.
+      STOCK_BOOT_DATE: >-
+        ${{ inputs.version == 'android16-6.12' && inputs.sublevel == '69' &&
+            inputs.os_patch_level == '2026-03' && inputs.root_flavor == 'finasu' &&
+            inputs.page_size == '4k' && '2026-09-05 12:19:39 UTC' || '' }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
