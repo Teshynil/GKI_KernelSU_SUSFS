@@ -19,11 +19,11 @@ inputs:
   brand_name:
     description: 'Branding text appended to the version (e.g., Wild). Empty = stock version string.'
     required: false
-    default: Wild
+    default: ''
   keep_kmi:
     description: 'Keep stock KMI generation suffix (e.g., -8) and append brand after it. Off = legacy hardcoded replace.'
     required: false
-    default: 'false'
+    default: 'true'
 
 runs:
   using: "composite"
@@ -38,9 +38,8 @@ runs:
         BRAND="${{ inputs.brand_name }}"
         KEEP_KMI="${{ inputs.keep_kmi }}"
 
-        if [ -z "$BRAND" ]; then
-          echo "brand_name is empty, keeping stock kernel version string"
-          exit 0
+        if [ "$BRAND" = "none" ] || [ "$BRAND" = "stock" ] || [ "$BRAND" = "false" ]; then
+          BRAND=""
         fi
 
         KMI=""
@@ -49,6 +48,22 @@ runs:
           if [ -z "$KMI" ]; then
             echo "WARNING: KMI_GENERATION not found, falling back to legacy branding"
           fi
+        fi
+
+        if [ -z "$BRAND" ]; then
+          if [ "$KEEP_KMI" = "true" ] && [ -n "$KMI" ]; then
+            echo "brand_name is empty, setting stock kernel version string with KMI: $KERNEL_PART.${{ inputs.sublevel }}-$ANDROID_PART-$KMI"
+            if grep -q 'scm_version}"' scripts/setlocalversion; then
+              sed -i '$d' scripts/setlocalversion && echo "echo \"$KERNEL_PART.${{ inputs.sublevel }}-$ANDROID_PART-$KMI\"" >> scripts/setlocalversion
+            else
+              sed -i '$d' scripts/setlocalversion && echo "echo \"-$ANDROID_PART-$KMI\"" >> scripts/setlocalversion
+            fi
+            chmod +x scripts/setlocalversion
+            tail -n 1 scripts/setlocalversion
+          else
+            echo "brand_name is empty and KEEP_KMI is not requested, keeping stock kernel version string"
+          fi
+          exit 0
         fi
 
         if [ "$KEEP_KMI" = "true" ] && [ -n "$KMI" ]; then

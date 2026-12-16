@@ -48,11 +48,11 @@ on:
       brand_name:
         description: "Kernel Branding (empty = stock version string)"
         type: string
-        default: Wild
+        default: ""
       keep_kmi:
         description: "Keep stock KMI generation suffix in kernel version (fix #265)"
         type: boolean
-        default: false
+        default: true
       commit_mode:
         description: "latest = branch tips, verified = audited pins"
         required: false
@@ -717,8 +717,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
@@ -747,8 +747,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
@@ -777,8 +777,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
@@ -807,8 +807,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
@@ -837,8 +837,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
@@ -867,8 +867,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
@@ -897,8 +897,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
@@ -932,8 +932,8 @@ jobs:
       ksu_branch: ${{ needs.resolve-sources.outputs.kernelsu_commit }}
       anykernel3_commit: ${{ needs.resolve-sources.outputs.anykernel3_commit }}
       droidspaces_commit: ${{ needs.resolve-sources.outputs.droidspaces_commit }}
-      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name }}
-      keep_kmi: ${{ inputs.keep_kmi || false }}
+      brand_name: ${{ github.event_name == 'schedule' && 'Wild' || inputs.brand_name || '' }}
+      keep_kmi: ${{ inputs.keep_kmi != false }}
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
