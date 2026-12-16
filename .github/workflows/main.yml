@@ -261,10 +261,8 @@ jobs:
           # repo's default branch (main, b8bd4b6c) is used only for SUSFS-off
           # builds, which resolve it at run time rather than from this pin.
           PIN_SUKISU_ULTRA="4bec532dd447e2852aa8932afa768255350c103a"
-          # FinaSU: susfs-integrated fork of the tiann restructure; pin tracks
-          # the susfs4ksu v2.3 ABI era its supercall dispatch is written against.
-          # master tip 06d71e8a (2026-11-16).
-          PIN_FINASU="06d71e8a08bb8789563e390ab1e9e6cc78ed1af2"
+          # FinaSU v2.0.6 (2026-12-16), manager build 33434.
+          PIN_FINASU="2021267c6a532ebe46354cfeb6211baf15919d13"
           # SUSFS (gitlab simonpunk/susfs4ksu): every gki-<family> branch moved
           # two commits (2026-11-06): "KernelSU: Sync with upstream" (the
           # 10_enable_susfs_for_ksu patch, +9 lines) and "kernel: ratelimit on
