@@ -78,21 +78,32 @@ runs:
       working-directory: ${{ github.workspace }}/kernel
       run: |
         set -euo pipefail
-        # Kleaf evaluates build.config.gki.aarch64 in its own environment, so the
-        # SOURCE_DATE_EPOCH / KBUILD_BUILD_TIMESTAMP we export job-wide do not
-        # reach the kernel and the build stamp comes out as Unix 0. Exporting
-        # them from the build config does. From sarreos, PR #354, commit ce8873e7
-        # ("Fix kernel build timestamp"); the existence check is ours so a tree
-        # without that config warns instead of failing.
-        BUILD_CONFIG_FILE="common/build.config.gki.aarch64"
-        if [ -f "$BUILD_CONFIG_FILE" ]; then
-          if ! grep -q 'Reproducible timestamp injected by the CI workflow' "$BUILD_CONFIG_FILE"; then
-            printf '\n# Reproducible timestamp injected by the CI workflow.\nexport SOURCE_DATE_EPOCH=%q\nexport KBUILD_BUILD_TIMESTAMP=%q\n' \
-              "${SOURCE_DATE_EPOCH:-0}" "${KBUILD_BUILD_TIMESTAMP:-@0}" >> "$BUILD_CONFIG_FILE"
-            echo "[*] build.config.gki.aarch64: exported SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-0}"
-          fi
+        STAMP_FLAGS=()
+        if [[ "${{ inputs.version }}" == android16-6.12* ]]; then
+          # Kleaf defaults to epoch zero. Keep the existing KMI suffix without
+          # appending a local Git revision from the patched checkout.
+          epoch=$(git -C common show -s --format=%ct "${KERNEL_SOURCE_COMMIT:?}")
+          [[ "$epoch" =~ ^[1-9][0-9]{9}$ ]]
+          jq -n --argjson epoch "$epoch" '{SOURCE_DATE_EPOCH: $epoch, SCMVERSION: ""}' > common/workspace_status.json
+          STAMP_FLAGS=(--config=stamp)
+          echo "Kernel source date: $(date -u -d "@$epoch")"
         else
-          echo "::warning title=build timestamp::$BUILD_CONFIG_FILE not present - Kleaf will stamp the build itself"
+          # Kleaf evaluates build.config.gki.aarch64 in its own environment, so the
+          # SOURCE_DATE_EPOCH / KBUILD_BUILD_TIMESTAMP we export job-wide do not
+          # reach the kernel and the build stamp comes out as Unix 0. Exporting
+          # them from the build config does. From sarreos, PR #354, commit ce8873e7
+          # ("Fix kernel build timestamp"); the existence check is ours so a tree
+          # without that config warns instead of failing.
+          BUILD_CONFIG_FILE="common/build.config.gki.aarch64"
+          if [ -f "$BUILD_CONFIG_FILE" ]; then
+            if ! grep -q 'Reproducible timestamp injected by the CI workflow' "$BUILD_CONFIG_FILE"; then
+              printf '\n# Reproducible timestamp injected by the CI workflow.\nexport SOURCE_DATE_EPOCH=%q\nexport KBUILD_BUILD_TIMESTAMP=%q\n' \
+                "${SOURCE_DATE_EPOCH:-0}" "${KBUILD_BUILD_TIMESTAMP:-@0}" >> "$BUILD_CONFIG_FILE"
+              echo "[*] build.config.gki.aarch64: exported SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-0}"
+            fi
+          else
+            echo "::warning title=build timestamp::$BUILD_CONFIG_FILE not present - Kleaf will stamp the build itself"
+          fi
         fi
         PAGE_SIZE_FLAGS=()
         if [ "${{ inputs.page_size }}" = "16k" ]; then
@@ -100,6 +111,7 @@ runs:
         fi
         tools/bazel build \
           --config=fast \
+          "${STAMP_FLAGS[@]}" \
           "${PAGE_SIZE_FLAGS[@]}" \
           --defconfig_fragment=//common:wild_defconfig.fragment \
           //common:kernel_aarch64
@@ -198,3 +210,22 @@ runs:
         fi
 
         exit 1
+
+    - name: Verify Android 16 kernel timestamp
+      if: startsWith(inputs.version, 'android16-6.12')
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 - <<'PYTHON'
+        import pathlib, re
+        image = pathlib.Path("AnyKernel3/Image").read_bytes()
+        banners = set(re.findall(rb"Linux version [^\0\n]{1,1024}", image))
+        if not banners:
+            raise SystemExit("Linux version banner missing")
+        for banner in sorted(banners):
+            print(banner.decode(errors="replace"))
+            if not re.search(rb"UTC 20[0-9]{2}$", banner):
+                raise SystemExit("Missing or unexpected kernel build date")
+        if b"UTC 1970" in image:
+            raise SystemExit("Unix epoch timestamp found in Image")
+        PYTHON
